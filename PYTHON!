@@ -1,0 +1,150 @@
+import time
+import pytchat
+import pyperclip
+import pydirectinput
+
+# YouTube Live Stream Video ID
+VIDEO_ID = "MzoRQAh4OPg"
+
+# Initialize pytchat connection
+chat = pytchat.create(video_id=VIDEO_ID)
+
+# Target coordinates based on your monitor setup
+COMPASS_X = 1245  
+COMPASS_Y = 200  
+
+# Coordinates for the first search item slot (Water Bucket)
+FIRST_SLOT_X = 650
+FIRST_SLOT_Y = 330
+
+# Hotbar Slot 1 Coordinates
+HOTBAR_1_X = 650
+HOTBAR_1_Y = 745
+
+# Shifted 20 pixels down (from 560 to 580) to perfectly hit the Respawn button
+RESPAWN_X = 650
+RESPAWN_Y = 580
+
+print("Listening to YouTube Live Chat... Switch to Minecraft!")
+time.sleep(3)
+
+try:
+    while chat.is_alive():
+        for c in chat.get().sync_items():
+            message = c.message.lower().strip()
+            author = c.author.name
+            print(f"[{author}]: {message}")
+
+            # Movement commands
+            if message == "!w":
+                pydirectinput.keyDown("w")
+                time.sleep(0.5)
+                pydirectinput.keyUp("w")
+            elif message == "!a":
+                pydirectinput.keyDown("a")
+                time.sleep(0.5)
+                pydirectinput.keyUp("a")
+            elif message == "!s":
+                pydirectinput.keyDown("s")
+                time.sleep(0.5)
+                pydirectinput.keyUp("s")
+            elif message == "!d":
+                pydirectinput.keyDown("d")
+                time.sleep(0.5)
+                pydirectinput.keyUp("d")
+
+            # Basic Action commands
+            elif message == "!jump":
+                pydirectinput.press("space")
+            elif message == "!attack":
+                pydirectinput.click()  
+            elif message == "!use":
+                pydirectinput.click(button="right")  
+            elif message == "!mine":
+                pydirectinput.mouseDown()
+                time.sleep(1.0)
+                pydirectinput.mouseUp()
+                
+            # Respawn Command (Clicks the death screen button)
+            elif message == "!respawn":
+                pydirectinput.click(RESPAWN_X, RESPAWN_Y)
+
+            # Fly Mode Command (Super fast double-tap)
+            elif message == "!fly":
+                pydirectinput.keyDown("space")
+                time.sleep(0.02)
+                pydirectinput.keyUp("space")
+                time.sleep(0.05)
+                pydirectinput.keyDown("space")
+                time.sleep(0.02)
+                pydirectinput.keyUp("space")
+
+            # Hotbar Selector Commands (!slot1 to !slot9)
+            elif message == "!slot1":
+                pydirectinput.press("1")
+            elif message == "!slot2":
+                pydirectinput.press("2")
+            elif message == "!slot3":
+                pydirectinput.press("3")
+            elif message == "!slot4":
+                pydirectinput.press("4")
+            elif message == "!slot5":
+                pydirectinput.press("5")
+            elif message == "!slot6":
+                pydirectinput.press("6")
+            elif message == "!slot7":
+                pydirectinput.press("7")
+            elif message == "!slot8":
+                pydirectinput.press("8")
+            elif message == "!slot9":
+                pydirectinput.press("9")
+
+            # Dynamic Gamemode Change Command (Using Pyperclip Paste)
+            elif message.startswith("!gamemode "):
+                mode = message[10:].strip()
+                if mode in ["survival", "creative", "spectator"]:
+                    pydirectinput.press("t")  
+                    time.sleep(0.05)
+                    
+                    pyperclip.copy(f"/gamemode {mode}")
+                    pydirectinput.keyDown("ctrl")
+                    pydirectinput.press("v")
+                    pydirectinput.keyUp("ctrl")
+                    time.sleep(0.05)
+                    
+                    pydirectinput.press("enter")
+
+            # Dynamic Inventory Search command (Using Pyperclip Paste)
+            elif message.startswith("!inv "):
+                item_search = message[5:].strip()
+                if item_search:
+                    pydirectinput.press("e")       
+                    time.sleep(0.15)                
+                    
+                    pydirectinput.click(COMPASS_X, COMPASS_Y) 
+                    time.sleep(0.05)
+                    
+                    pyperclip.copy(item_search)
+                    pydirectinput.keyDown("ctrl")
+                    pydirectinput.press("v")
+                    pydirectinput.keyUp("ctrl")
+                    time.sleep(0.15)                
+                    
+                    pydirectinput.click(FIRST_SLOT_X, FIRST_SLOT_Y)
+                    time.sleep(0.1)
+                    
+                    pydirectinput.click(HOTBAR_1_X, HOTBAR_1_Y)
+                    time.sleep(0.1)
+                    
+                    pydirectinput.press("e")
+                    time.sleep(0.05)
+                    
+                    pydirectinput.press("escape")
+
+            # Standard close or toggle inventory if they just type !inv
+            elif message == "!inv":
+                pydirectinput.press("e")
+
+        time.sleep(0.1)
+except KeyboardInterrupt:
+    print("Chat listener stopped.")
